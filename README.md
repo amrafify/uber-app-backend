@@ -25,7 +25,7 @@ Node.js, Express, MongoDB, Mongoose, JSON Web Token, bcrypt, express-validator, 
 
 ```bash
 git clone https://github.com/amrafify/uber-app-backend.git
-cd <uber-app-backend>
+cd uber-app-backend
 npm install
 ```
 
