@@ -49,11 +49,21 @@ The server runs on `http://localhost:3000`.
 
 ## API Documentation
 
-Full documentation with request and response examples is published on Postman:
-
 **[View the API documentation](./Uber%20App%20API.postman_collection.json)**
 
-To try the requests in Postman, create an environment with a `url` variable set to the server address (without a trailing slash).
+### Using the Postman collection
+
+1. Download [the Postman collection](./Uber%20App%20API.postman_collection.json): open the file on GitHub and click **Download raw file**.
+2. In Postman, click **Import** and select the downloaded file.
+3. Create an environment, add a variable named `url` with the server address (no trailing slash), for example `https://uber-app-backend-9ekk.vercel.app`, then save it.
+4. Select that environment from the menu at the top right.
+5. Run the requests in this order:
+   1. Register Passenger, Register Driver
+   2. Login Passenger, Login Driver
+   3. Create Ride
+   4. Accept Ride, Start Ride, Complete Ride
+
+Tokens and the ride ID are saved automatically. If an account already exists, skip its register request.
 ## API Endpoints
 
 ### Auth
