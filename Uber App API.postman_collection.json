@@ -1,18 +1,10 @@
 {
   "info": {
     "name": "Uber App API",
-    "description": "# Uber App API\n\nREST API for a ride-hailing app built with Node.js, Express and MongoDB.\n\n## Setup\nSet the `url` variable in your environment to the server address, without a trailing slash.\n\n## Authentication\nProtected endpoints need the header `Authorization: Bearer <token>`. Tokens last 7 days. The Login requests save them to `passengerToken` and `driverToken`.\n\n## Test order\n1. Register Passenger, Register Driver\n2. Login Passenger, Login Driver\n3. Create Ride\n4. Accept Ride → Start Ride → Complete Ride\n\n## Ride status\n`requested` → `accepted` → `started` → `completed`\n\n`requested` or `accepted` → `cancelled`\n\n## Data models\n- **User:** name, email, password (hashed), role (`user` / `driver`)\n- **Driver:** userId, catInfo, licenseNumber, isAvaillabel\n- **Ride:** passengerid, passengername, driverid, pickuplocation, dropofflocation, status, fare, stratedAt, completedAt\n\nField names are written exactly as in the code.\n\n## General errors\n- **401** `{\"message\": \"Unauthorized\"}`: missing, invalid or expired token\n- **500** `{\"message\": \"Internal server error\"}`: unexpected error, e.g. invalid JSON or a badly formed ride ID\n\nExample responses are written from the source code; IDs and dates are sample values.",
+    "description": "# Uber App API\n\nREST API for a ride-hailing app built with Node.js, Express and MongoDB.\n\n## Setup\nSet the `url` variable in your environment to the server address, without a trailing slash.\n\n## Authentication\nAuthentication uses httpOnly cookies. Login sets `accessToken` (15 minutes) and `refreshToken` (7 days), and Postman sends them automatically. When a request returns 401, run **Refresh Token**. Only one user per server is logged in at a time, so log in again to switch between passenger and driver.\n\n## Test order\n1. Register Passenger, Register Driver\n2. Login Passenger → Create Ride\n3. Login Driver → Accept Ride → Start Ride → Complete Ride\n\n## Ride status\n`requested` → `accepted` → `started` → `completed`\n\n`requested` or `accepted` → `cancelled`\n\n## Data models\n- **User:** name, email, password (hashed), role (`user` / `driver`)\n- **Driver:** userId, catInfo, licenseNumber, isAvaillabel\n- **Ride:** passengerid, passengername, driverid, pickuplocation, dropofflocation, status, fare, stratedAt, completedAt\n\nField names are written exactly as in the code.\n\n## General errors\n- **401** `{\"message\": \"Unauthorized\"}`: missing, invalid or expired token\n- **500** `{\"message\": \"Internal server error\"}`: unexpected error, e.g. invalid JSON or a badly formed ride ID\n\nExample responses are written from the source code; IDs and dates are sample values.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "passengerToken",
-      "value": ""
-    },
-    {
-      "key": "driverToken",
-      "value": ""
-    },
     {
       "key": "rideId",
       "value": ""
@@ -90,7 +82,7 @@
                 "register"
               ]
             },
-            "description": "Create a new passenger account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+            "description": "Create a new passenger account. No login needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
             "auth": {
               "type": "noauth"
             },
@@ -121,7 +113,7 @@
                     "register"
                   ]
                 },
-                "description": "Create a new passenger account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "description": "Create a new passenger account. No login needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
                 "auth": {
                   "type": "noauth"
                 },
@@ -162,7 +154,7 @@
                     "register"
                   ]
                 },
-                "description": "Create a new passenger account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "description": "Create a new passenger account. No login needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
                 "auth": {
                   "type": "noauth"
                 },
@@ -203,7 +195,7 @@
                     "register"
                   ]
                 },
-                "description": "Create a new passenger account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "description": "Create a new passenger account. No login needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
                 "auth": {
                   "type": "noauth"
                 },
@@ -246,7 +238,7 @@
                 "register"
               ]
             },
-            "description": "Create a new driver account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+            "description": "Create a new driver account. No login needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
             "auth": {
               "type": "noauth"
             },
@@ -277,7 +269,7 @@
                     "register"
                   ]
                 },
-                "description": "Create a new driver account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "description": "Create a new driver account. No login needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
                 "auth": {
                   "type": "noauth"
                 },
@@ -318,7 +310,7 @@
                     "register"
                   ]
                 },
-                "description": "Create a new driver account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "description": "Create a new driver account. No login needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
                 "auth": {
                   "type": "noauth"
                 },
@@ -359,7 +351,7 @@
                     "register"
                   ]
                 },
-                "description": "Create a new driver account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "description": "Create a new driver account. No login needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
                 "auth": {
                   "type": "noauth"
                 },
@@ -402,7 +394,7 @@
                 "login"
               ]
             },
-            "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{passengerToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+            "description": "Log in. The server sets two httpOnly cookies: `accessToken` (15 minutes) and `refreshToken` (7 days). Postman stores them automatically.\n\nLogging in replaces the cookies of the previously logged-in user.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
             "auth": {
               "type": "noauth"
             },
@@ -433,7 +425,7 @@
                     "login"
                   ]
                 },
-                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{passengerToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "description": "Log in. The server sets two httpOnly cookies: `accessToken` (15 minutes) and `refreshToken` (7 days). Postman stores them automatically.\n\nLogging in replaces the cookies of the previously logged-in user.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
                 "auth": {
                   "type": "noauth"
                 },
@@ -456,7 +448,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"message\": \"login success\",\n  \"token\": \"<jwt>\",\n  \"user\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b001\",\n    \"name\": \"Amr User\",\n    \"email\": \"user@example.com\",\n    \"role\": \"user\",\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+              "body": "{\n  \"message\": \"login success\",\n  \"user\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b001\",\n    \"name\": \"Amr User\",\n    \"email\": \"user@example.com\",\n    \"role\": \"user\",\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
             },
             {
               "name": "Wrong email or password",
@@ -474,7 +466,7 @@
                     "login"
                   ]
                 },
-                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{passengerToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "description": "Log in. The server sets two httpOnly cookies: `accessToken` (15 minutes) and `refreshToken` (7 days). Postman stores them automatically.\n\nLogging in replaces the cookies of the previously logged-in user.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
                 "auth": {
                   "type": "noauth"
                 },
@@ -515,7 +507,7 @@
                     "login"
                   ]
                 },
-                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{passengerToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "description": "Log in. The server sets two httpOnly cookies: `accessToken` (15 minutes) and `refreshToken` (7 days). Postman stores them automatically.\n\nLogging in replaces the cookies of the previously logged-in user.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
                 "auth": {
                   "type": "noauth"
                 },
@@ -540,19 +532,6 @@
               ],
               "body": "{\n  \"message\": \"خطأ في البيانات المدخلة\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"message\": \"must be email\"\n    }\n  ]\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "    pm.collectionVariables.set('passengerToken', pm.response.json().token);",
-                  "}"
-                ]
-              }
-            }
           ]
         },
         {
@@ -571,7 +550,7 @@
                 "login"
               ]
             },
-            "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{driverToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+            "description": "Log in. The server sets two httpOnly cookies: `accessToken` (15 minutes) and `refreshToken` (7 days). Postman stores them automatically.\n\nLogging in replaces the cookies of the previously logged-in user.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
             "auth": {
               "type": "noauth"
             },
@@ -602,7 +581,7 @@
                     "login"
                   ]
                 },
-                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{driverToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "description": "Log in. The server sets two httpOnly cookies: `accessToken` (15 minutes) and `refreshToken` (7 days). Postman stores them automatically.\n\nLogging in replaces the cookies of the previously logged-in user.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
                 "auth": {
                   "type": "noauth"
                 },
@@ -625,7 +604,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"message\": \"login success\",\n  \"token\": \"<jwt>\",\n  \"user\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b002\",\n    \"name\": \"Ali Driver\",\n    \"email\": \"driver@example.com\",\n    \"role\": \"driver\",\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+              "body": "{\n  \"message\": \"login success\",\n  \"user\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b002\",\n    \"name\": \"Ali Driver\",\n    \"email\": \"driver@example.com\",\n    \"role\": \"driver\",\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
             },
             {
               "name": "Wrong email or password",
@@ -643,7 +622,7 @@
                     "login"
                   ]
                 },
-                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{driverToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "description": "Log in. The server sets two httpOnly cookies: `accessToken` (15 minutes) and `refreshToken` (7 days). Postman stores them automatically.\n\nLogging in replaces the cookies of the previously logged-in user.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
                 "auth": {
                   "type": "noauth"
                 },
@@ -684,7 +663,7 @@
                     "login"
                   ]
                 },
-                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{driverToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "description": "Log in. The server sets two httpOnly cookies: `accessToken` (15 minutes) and `refreshToken` (7 days). Postman stores them automatically.\n\nLogging in replaces the cookies of the previously logged-in user.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
                 "auth": {
                   "type": "noauth"
                 },
@@ -709,19 +688,6 @@
               ],
               "body": "{\n  \"message\": \"خطأ في البيانات المدخلة\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"message\": \"must be email\"\n    }\n  ]\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "    pm.collectionVariables.set('driverToken', pm.response.json().token);",
-                  "}"
-                ]
-              }
-            }
           ]
         },
         {
@@ -740,16 +706,9 @@
                 "me"
               ]
             },
-            "description": "Return the ID of the logged-in user.\n\n**Auth:** any user. Uses the passenger token; switch to `{{driverToken}}` to check the driver.",
+            "description": "Return the ID of the logged-in user.\n\n**Auth:** any logged-in user.",
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{passengerToken}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             }
           },
           "response": [
@@ -769,16 +728,9 @@
                     "me"
                   ]
                 },
-                "description": "Return the ID of the logged-in user.\n\n**Auth:** any user. Uses the passenger token; switch to `{{driverToken}}` to check the driver.",
+                "description": "Return the ID of the logged-in user.\n\n**Auth:** any logged-in user.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "OK",
@@ -808,16 +760,9 @@
                     "me"
                   ]
                 },
-                "description": "Return the ID of the logged-in user.\n\n**Auth:** any user. Uses the passenger token; switch to `{{driverToken}}` to check the driver.",
+                "description": "Return the ID of the logged-in user.\n\n**Auth:** any logged-in user.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Unauthorized",
@@ -830,6 +775,150 @@
                 }
               ],
               "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/auth/refresh",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Issue a new access token and refresh token using the `refreshToken` cookie. The old refresh token stops working.\n\nRun this when a protected request returns 401.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/refresh",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "refresh"
+                  ]
+                },
+                "description": "Issue a new access token and refresh token using the `refreshToken` cookie. The old refresh token stops working.\n\nRun this when a protected request returns 401.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"token refreshed\"\n}"
+            },
+            {
+              "name": "Missing, expired or revoked token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/refresh",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "refresh"
+                  ]
+                },
+                "description": "Issue a new access token and refresh token using the `refreshToken` cookie. The old refresh token stops working.\n\nRun this when a protected request returns 401.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/auth/logout",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Revoke the refresh token and clear both cookies.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/logout",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "logout"
+                  ]
+                },
+                "description": "Revoke the refresh token and clear both cookies.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"logout success\"\n}"
             }
           ]
         }
@@ -854,16 +943,9 @@
                 "create"
               ]
             },
-            "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger).\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
+            "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger). Run **Login Passenger** first.\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{passengerToken}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             },
             "body": {
               "mode": "raw",
@@ -892,16 +974,9 @@
                     "create"
                   ]
                 },
-                "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger).\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
+                "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger). Run **Login Passenger** first.\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
@@ -940,16 +1015,9 @@
                     "create"
                   ]
                 },
-                "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger).\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
+                "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger). Run **Login Passenger** first.\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
@@ -988,16 +1056,9 @@
                     "create"
                   ]
                 },
-                "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger).\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
+                "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger). Run **Login Passenger** first.\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
@@ -1052,14 +1113,7 @@
             },
             "description": "List rides where you are the passenger or the driver, newest first.\n\n**Auth:** any logged-in user.",
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{passengerToken}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             }
           },
           "response": [
@@ -1080,14 +1134,7 @@
                 },
                 "description": "List rides where you are the passenger or the driver, newest first.\n\n**Auth:** any logged-in user.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "OK",
@@ -1118,14 +1165,7 @@
                 },
                 "description": "List rides where you are the passenger or the driver, newest first.\n\n**Auth:** any logged-in user.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Unauthorized",
@@ -1159,14 +1199,7 @@
             },
             "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{passengerToken}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             }
           },
           "response": [
@@ -1188,14 +1221,7 @@
                 },
                 "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "OK",
@@ -1227,14 +1253,7 @@
                 },
                 "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Forbidden",
@@ -1266,14 +1285,7 @@
                 },
                 "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Not Found",
@@ -1305,14 +1317,7 @@
                 },
                 "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Internal Server Error",
@@ -1344,14 +1349,7 @@
                 },
                 "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Unauthorized",
@@ -1384,16 +1382,9 @@
                 "accept"
               ]
             },
-            "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+            "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available. Run **Login Driver** first.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{driverToken}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             }
           },
           "response": [
@@ -1414,16 +1405,9 @@
                     "accept"
                   ]
                 },
-                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available. Run **Login Driver** first.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "OK",
@@ -1454,16 +1438,9 @@
                     "accept"
                   ]
                 },
-                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available. Run **Login Driver** first.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Bad Request",
@@ -1494,16 +1471,9 @@
                     "accept"
                   ]
                 },
-                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available. Run **Login Driver** first.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Bad Request",
@@ -1534,16 +1504,9 @@
                     "accept"
                   ]
                 },
-                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available. Run **Login Driver** first.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Bad Request",
@@ -1574,16 +1537,9 @@
                     "accept"
                   ]
                 },
-                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available. Run **Login Driver** first.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Unauthorized",
@@ -1618,14 +1574,7 @@
             },
             "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{driverToken}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             }
           },
           "response": [
@@ -1648,14 +1597,7 @@
                 },
                 "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "OK",
@@ -1688,14 +1630,7 @@
                 },
                 "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Forbidden",
@@ -1728,14 +1663,7 @@
                 },
                 "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Bad Request",
@@ -1768,14 +1696,7 @@
                 },
                 "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Not Found",
@@ -1808,14 +1729,7 @@
                 },
                 "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Unauthorized",
@@ -1850,14 +1764,7 @@
             },
             "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{driverToken}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             },
             "body": {
               "mode": "raw",
@@ -1889,14 +1796,7 @@
                 },
                 "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
@@ -1938,14 +1838,7 @@
                 },
                 "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
@@ -1987,14 +1880,7 @@
                 },
                 "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
@@ -2036,14 +1922,7 @@
                 },
                 "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
@@ -2085,14 +1964,7 @@
                 },
                 "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
@@ -2134,14 +2006,7 @@
                 },
                 "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{driverToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
@@ -2183,16 +2048,9 @@
                 "cancel"
               ]
             },
-            "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+            "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled. Run **Login Passenger** first.",
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{passengerToken}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             }
           },
           "response": [
@@ -2213,16 +2071,9 @@
                     "cancel"
                   ]
                 },
-                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled. Run **Login Passenger** first.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "OK",
@@ -2253,16 +2104,9 @@
                     "cancel"
                   ]
                 },
-                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled. Run **Login Passenger** first.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Bad Request",
@@ -2293,16 +2137,9 @@
                     "cancel"
                   ]
                 },
-                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled. Run **Login Passenger** first.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Forbidden",
@@ -2333,16 +2170,9 @@
                     "cancel"
                   ]
                 },
-                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled. Run **Login Passenger** first.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Not Found",
@@ -2373,16 +2203,9 @@
                     "cancel"
                   ]
                 },
-                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled. Run **Login Passenger** first.",
                 "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{passengerToken}}",
-                      "type": "string"
-                    }
-                  ]
+                  "type": "noauth"
                 }
               },
               "status": "Unauthorized",

@@ -21,7 +21,8 @@ const userSchema = new mongoose.Schema({
         type: String,
         enum: ["user", "driver"],
         default: "user"
-    }
+    },
+    refreshTokenHash: { type: String, select: false }
 }, { timestamps: true })
 const UserModel = mongoose.model("User", userSchema)
 export default UserModel

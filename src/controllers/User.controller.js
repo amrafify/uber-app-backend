@@ -1,4 +1,4 @@
-
+import { createTokens, setCookies, clearCookies, hashToken } from "../utils/tokens.js"
 import UserModel from "../models/User.model.js"
 import bcrypt from "bcrypt"
 import JWT from "jsonwebtoken"
@@ -105,10 +105,16 @@ export const login = async (req, res, next) => {
         if (!matchPassword) {
             return res.status(400).json({ message: "هناك خطا في الايميل او كلمه المرور" })
         }
-        const token = JWT.sign({ id: user._id, role: user.role, name: user.name }, process.env.JWTKEY, { expiresIn: "7d" })
+        // const token = JWT.sign({ id: user._id, role: user.role, name: user.name }, process.env.JWTKEY, { expiresIn: "7d" })
+        // const userRes = user.toObject()
+        // delete userRes.password
+        // return res.status(200).json({ message: "login success", token, user: userRes })
+        const tokens = createTokens(user)
+        await UserModel.updateOne({ _id: user._id }, { refreshTokenHash: hashToken(tokens.refreshToken) })
+        setCookies(res, tokens)
         const userRes = user.toObject()
         delete userRes.password
-        return res.status(200).json({ message: "login success", token, user: userRes })
+        return res.status(200).json({ message: "login success", user: userRes })
     } catch (error) {
         next(error)
     }
@@ -119,4 +125,50 @@ export const myId = async (req, res) => {
     res.json({ userId: req.userId })
     // console.log();
 
+}
+
+export const refresh = async (req, res, next) => {
+    try {
+        const oldToken = req.cookies.refreshToken
+        const reject = () => {
+            clearCookies(res)
+            return res.status(401).json({ message: "Unauthorized" })
+        }
+        if (!oldToken) return reject()
+
+        let decoded
+        try {
+            decoded = JWT.verify(oldToken, process.env.JWT_REFRESH_KEY)
+        } catch {
+            return reject()
+        }
+
+        const user = await UserModel.findById(decoded.id)
+        if (!user) return reject()
+
+        const tokens = createTokens(user)
+        const updated = await UserModel.findOneAndUpdate(
+            { _id: user._id, refreshTokenHash: hashToken(oldToken) },
+            { refreshTokenHash: hashToken(tokens.refreshToken) }
+        )
+        if (!updated) return reject()
+
+        setCookies(res, tokens)
+        return res.status(200).json({ message: "token refreshed" })
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const logout = async (req, res, next) => {
+    try {
+        const token = req.cookies.refreshToken
+        if (token) {
+            await UserModel.updateOne({ refreshTokenHash: hashToken(token) }, { $unset: { refreshTokenHash: 1 } })
+        }
+        clearCookies(res)
+        return res.status(200).json({ message: "logout success" })
+    } catch (error) {
+        next(error)
+    }
 }

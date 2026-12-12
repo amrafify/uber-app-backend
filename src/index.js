@@ -3,13 +3,16 @@ import dotenv from "dotenv"
 import connectDB from "./config/db.js"
 import routerAuth from "./routes/auth.route.js"
 import routerRide from "./routes/ride.route.js"
+import cookieParser from "cookie-parser"
 import cors from "cors"
 dotenv.config()
 const app = express()
 const PORT = process.env.PORT
 app.use(cors({
-    origin: "*"
+    origin: process.env.CLIENT_URL,
+    credentials: true
 }))
+app.use(cookieParser())
 connectDB()
 app.use(express.json())
 app.use("/api/auth", routerAuth)
