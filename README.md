@@ -24,8 +24,8 @@ Node.js, Express, MongoDB, Mongoose, JSON Web Token, cookie-parser, bcrypt, expr
 ### Installation
 
 ```bash
-git clone https://github.com/<username>/<repo>.git
-cd <repo>
+git clone https://github.com/amrafify/uber-app-backend.git
+cd uber-app-backend
 npm install
 ```
 
@@ -53,7 +53,7 @@ The server runs on `http://localhost:3000`.
 
 ## API Documentation
 
-**[View the API documentation](PASTE_YOUR_LINK_HERE)**
+**[View the API documentation](./Uber%20App%20API.postman_collection.json)**
 
 ### Using the Postman collection
 
