@@ -17,7 +17,7 @@ app.use("/api/ride", routerRide)
 app.use((err, req, res, next) => {
     console.error(err)
     const status = 500
-    const massage = "intarnal server error"
+    const massage = "Internal server error"
     res.status(status).json({ massage })
 })
 app.get("/", (req, res) => {
