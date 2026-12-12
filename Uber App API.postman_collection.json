@@ -1,0 +1,2404 @@
+{
+  "info": {
+    "name": "Uber App API",
+    "description": "# Uber App API\n\nREST API for a ride-hailing app built with Node.js, Express and MongoDB.\n\n## Setup\nSet the `url` variable in your environment to the server address, without a trailing slash.\n\n## Authentication\nProtected endpoints need the header `Authorization: Bearer <token>`. Tokens last 7 days. The Login requests save them to `passengerToken` and `driverToken`.\n\n## Test order\n1. Register Passenger, Register Driver\n2. Login Passenger, Login Driver\n3. Create Ride\n4. Accept Ride → Start Ride → Complete Ride\n\n## Ride status\n`requested` → `accepted` → `started` → `completed`\n\n`requested` or `accepted` → `cancelled`\n\n## Data models\n- **User:** name, email, password (hashed), role (`user` / `driver`)\n- **Driver:** userId, catInfo, licenseNumber, isAvaillabel\n- **Ride:** passengerid, passengername, driverid, pickuplocation, dropofflocation, status, fare, stratedAt, completedAt\n\nField names are written exactly as in the code.\n\n## General errors\n- **401** `{\"message\": \"Unauthorized\"}`: missing, invalid or expired token\n- **500** `{\"message\": \"Internal server error\"}`: unexpected error, e.g. invalid JSON or a badly formed ride ID\n\nExample responses are written from the source code; IDs and dates are sample values.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "passengerToken",
+      "value": ""
+    },
+    {
+      "key": "driverToken",
+      "value": ""
+    },
+    {
+      "key": "rideId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "description": "Check that the server is running.",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "description": "Check that the server is running.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"welcome to Uber app\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Passenger",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/auth/register",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Create a new passenger account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Amr User\",\n  \"email\": \"user@example.com\",\n  \"password\": \"Passw0rd@123\",\n  \"role\": \"user\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/register",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "description": "Create a new passenger account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Amr User\",\n  \"email\": \"user@example.com\",\n  \"password\": \"Passw0rd@123\",\n  \"role\": \"user\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"create done\",\n  \"user\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b001\",\n    \"name\": \"Amr User\",\n    \"email\": \"user@example.com\",\n    \"role\": \"user\",\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+            },
+            {
+              "name": "Email already exists",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/register",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "description": "Create a new passenger account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Amr User\",\n  \"email\": \"user@example.com\",\n  \"password\": \"Passw0rd@123\",\n  \"role\": \"user\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Email already exists\"\n}"
+            },
+            {
+              "name": "Weak password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/register",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "description": "Create a new passenger account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Amr User\",\n  \"email\": \"user@example.com\",\n  \"password\": \"Passw0rd@123\",\n  \"role\": \"user\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"خطأ في البيانات المدخلة\",\n  \"errors\": [\n    {\n      \"field\": \"password\",\n      \"message\": \"كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حرف كبير وحرف صغير ورقم ورمز خاص (@$!%*?&#^_-)\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Register Driver",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/auth/register",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Create a new driver account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ali Driver\",\n  \"email\": \"driver@example.com\",\n  \"password\": \"Passw0rd@123\",\n  \"role\": \"driver\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/register",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "description": "Create a new driver account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Ali Driver\",\n  \"email\": \"driver@example.com\",\n  \"password\": \"Passw0rd@123\",\n  \"role\": \"driver\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"create done\",\n  \"user\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b002\",\n    \"name\": \"Ali Driver\",\n    \"email\": \"driver@example.com\",\n    \"role\": \"driver\",\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+            },
+            {
+              "name": "Email already exists",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/register",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "description": "Create a new driver account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Ali Driver\",\n  \"email\": \"driver@example.com\",\n  \"password\": \"Passw0rd@123\",\n  \"role\": \"driver\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Email already exists\"\n}"
+            },
+            {
+              "name": "Weak password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/register",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "description": "Create a new driver account. No token needed.\n\n**Body**\n| Field | Type | Required | Rules |\n|---|---|---|---|\n| name | string | yes | not empty |\n| email | string | yes | valid email, saved in lowercase, must be unique |\n| password | string | yes | min 8 chars with uppercase, lowercase, number and one of `@$!%*?&#^_-`; no other symbols or spaces |\n| role | string | no | `user` (default) or `driver` |\n\nA `driver` account also gets a driver profile (available by default). Any other role value returns 500.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Ali Driver\",\n  \"email\": \"driver@example.com\",\n  \"password\": \"Passw0rd@123\",\n  \"role\": \"driver\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"خطأ في البيانات المدخلة\",\n  \"errors\": [\n    {\n      \"field\": \"password\",\n      \"message\": \"كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حرف كبير وحرف صغير ورقم ورمز خاص (@$!%*?&#^_-)\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login Passenger",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/auth/login",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{passengerToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Passw0rd@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/login",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{passengerToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Passw0rd@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"login success\",\n  \"token\": \"<jwt>\",\n  \"user\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b001\",\n    \"name\": \"Amr User\",\n    \"email\": \"user@example.com\",\n    \"role\": \"user\",\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+            },
+            {
+              "name": "Wrong email or password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/login",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{passengerToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Passw0rd@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"هناك خطا في الايميل او كلمه المرور\"\n}"
+            },
+            {
+              "name": "Invalid email",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/login",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{passengerToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Passw0rd@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"خطأ في البيانات المدخلة\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"message\": \"must be email\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('passengerToken', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Driver",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/auth/login",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{driverToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"driver@example.com\",\n  \"password\": \"Passw0rd@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/login",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{driverToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"driver@example.com\",\n  \"password\": \"Passw0rd@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"login success\",\n  \"token\": \"<jwt>\",\n  \"user\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b002\",\n    \"name\": \"Ali Driver\",\n    \"email\": \"driver@example.com\",\n    \"role\": \"driver\",\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+            },
+            {
+              "name": "Wrong email or password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/login",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{driverToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"driver@example.com\",\n  \"password\": \"Passw0rd@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"هناك خطا في الايميل او كلمه المرور\"\n}"
+            },
+            {
+              "name": "Invalid email",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/login",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Log in and get a JWT valid for 7 days.\n\nThe token is saved automatically to `{{driverToken}}`.\n\n**Body:** `email` and `password` (both required; the password must also match the registration rules).",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"driver@example.com\",\n  \"password\": \"Passw0rd@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"خطأ في البيانات المدخلة\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"message\": \"must be email\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('driverToken', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/auth/me",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Return the ID of the logged-in user.\n\n**Auth:** any user. Uses the passenger token; switch to `{{driverToken}}` to check the driver.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{passengerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/me",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                },
+                "description": "Return the ID of the logged-in user.\n\n**Auth:** any user. Uses the passenger token; switch to `{{driverToken}}` to check the driver.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"userId\": \"665f1c2a9b1e8a0012a4b001\"\n}"
+            },
+            {
+              "name": "Missing or invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/auth/me",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                },
+                "description": "Return the ID of the logged-in user.\n\n**Auth:** any user. Uses the passenger token; switch to `{{driverToken}}` to check the driver.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rides",
+      "item": [
+        {
+          "name": "Create Ride",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ride/create",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ride",
+                "create"
+              ]
+            },
+            "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger).\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{passengerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickuplocation\": \"Nasr City\",\n  \"dropofflocation\": \"Maadi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/create",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "create"
+                  ]
+                },
+                "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger).\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"pickuplocation\": \"Nasr City\",\n  \"dropofflocation\": \"Maadi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"ride is created\",\n  \"ride\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4c001\",\n    \"passengerid\": \"665f1c2a9b1e8a0012a4b001\",\n    \"passengername\": \"Amr User\",\n    \"driverid\": null,\n    \"pickuplocation\": \"Nasr City\",\n    \"dropofflocation\": \"Maadi\",\n    \"status\": \"requested\",\n    \"fare\": null,\n    \"stratedAt\": null,\n    \"completedAt\": null,\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+            },
+            {
+              "name": "Missing location",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/create",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "create"
+                  ]
+                },
+                "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger).\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"pickuplocation\": \"Nasr City\",\n  \"dropofflocation\": \"Maadi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Pickup and dropoff locations are required\"\n}"
+            },
+            {
+              "name": "Missing or invalid token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/create",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "create"
+                  ]
+                },
+                "description": "Request a new ride. Status starts as `requested`.\n\n**Auth:** any logged-in user (normally the passenger).\n\n**Body:** `pickuplocation` (string, required), `dropofflocation` (string, required).\n\nThe new ride ID is saved to `{{rideId}}`.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"pickuplocation\": \"Nasr City\",\n  \"dropofflocation\": \"Maadi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('rideId', pm.response.json().ride._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My Rides",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ride",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ride"
+              ]
+            },
+            "description": "List rides where you are the passenger or the driver, newest first.\n\n**Auth:** any logged-in user.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{passengerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride"
+                  ]
+                },
+                "description": "List rides where you are the passenger or the driver, newest first.\n\n**Auth:** any logged-in user.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"Rides\": [\n    {\n      \"_id\": \"665f1c2a9b1e8a0012a4c001\",\n      \"passengerid\": {\n        \"_id\": \"665f1c2a9b1e8a0012a4b001\",\n        \"name\": \"Amr User\",\n        \"email\": \"user@example.com\"\n      },\n      \"passengername\": \"Amr User\",\n      \"driverid\": null,\n      \"pickuplocation\": \"Nasr City\",\n      \"dropofflocation\": \"Maadi\",\n      \"status\": \"requested\",\n      \"fare\": null,\n      \"stratedAt\": null,\n      \"completedAt\": null,\n      \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n      \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n      \"__v\": 0\n    }\n  ]\n}"
+            },
+            {
+              "name": "Missing or invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride"
+                  ]
+                },
+                "description": "List rides where you are the passenger or the driver, newest first.\n\n**Auth:** any logged-in user.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Ride By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ride/{{rideId}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ride",
+                "{{rideId}}"
+              ]
+            },
+            "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{passengerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}"
+                  ]
+                },
+                "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"_id\": \"665f1c2a9b1e8a0012a4c001\",\n  \"passengerid\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b001\",\n    \"name\": \"Amr User\",\n    \"email\": \"user@example.com\"\n  },\n  \"passengername\": \"Amr User\",\n  \"driverid\": null,\n  \"pickuplocation\": \"Nasr City\",\n  \"dropofflocation\": \"Maadi\",\n  \"status\": \"requested\",\n  \"fare\": null,\n  \"stratedAt\": null,\n  \"completedAt\": null,\n  \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n  \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n  \"__v\": 0\n}"
+            },
+            {
+              "name": "Not your ride",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}"
+                  ]
+                },
+                "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"You are not allowed to view this ride\"\n}"
+            },
+            {
+              "name": "Not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}"
+                  ]
+                },
+                "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ride not found\"\n}"
+            },
+            {
+              "name": "Badly formed ID",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}"
+                  ]
+                },
+                "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Internal server error\"\n}"
+            },
+            {
+              "name": "Missing or invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}"
+                  ]
+                },
+                "description": "Get one ride.\n\n**Auth:** the ride's passenger or driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Accept Ride",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ride/{{rideId}}/accept",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ride",
+                "{{rideId}}",
+                "accept"
+              ]
+            },
+            "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Accepted",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/accept",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "accept"
+                  ]
+                },
+                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"_id\": \"665f1c2a9b1e8a0012a4c001\",\n  \"passengerid\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b001\",\n    \"name\": \"Amr User\",\n    \"email\": \"user@example.com\"\n  },\n  \"passengername\": \"Amr User\",\n  \"driverid\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4b002\",\n    \"name\": \"Ali Driver\",\n    \"email\": \"driver@example.com\"\n  },\n  \"pickuplocation\": \"Nasr City\",\n  \"dropofflocation\": \"Maadi\",\n  \"status\": \"accepted\",\n  \"fare\": null,\n  \"stratedAt\": null,\n  \"completedAt\": null,\n  \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n  \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n  \"__v\": 0\n}"
+            },
+            {
+              "name": "Not an available driver",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/accept",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "accept"
+                  ]
+                },
+                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only available drivers can accept rides\"\n}"
+            },
+            {
+              "name": "Ride no longer available",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/accept",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "accept"
+                  ]
+                },
+                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This ride is no longer available\"\n}"
+            },
+            {
+              "name": "Invalid ride ID",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/accept",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "accept"
+                  ]
+                },
+                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Invalid ride ID\"\n}"
+            },
+            {
+              "name": "Missing or invalid token",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/accept",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "accept"
+                  ]
+                },
+                "description": "Driver accepts a ride: `requested` → `accepted`. The driver becomes unavailable.\n\n**Auth:** driver account that is currently available.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Start Ride",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ride/{{rideId}}/start",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ride",
+                "{{rideId}}",
+                "start"
+              ]
+            },
+            "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Started",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/start",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "start"
+                  ]
+                },
+                "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"ride started\",\n  \"updateRide\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4c001\",\n    \"passengerid\": {\n      \"_id\": \"665f1c2a9b1e8a0012a4b001\",\n      \"name\": \"Amr User\",\n      \"email\": \"user@example.com\"\n    },\n    \"passengername\": \"Amr User\",\n    \"driverid\": {\n      \"_id\": \"665f1c2a9b1e8a0012a4b002\",\n      \"name\": \"Ali Driver\",\n      \"email\": \"driver@example.com\"\n    },\n    \"pickuplocation\": \"Nasr City\",\n    \"dropofflocation\": \"Maadi\",\n    \"status\": \"started\",\n    \"fare\": null,\n    \"stratedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"completedAt\": null,\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+            },
+            {
+              "name": "Not the assigned driver",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/start",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "start"
+                  ]
+                },
+                "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"You are not the assigned driver\"\n}"
+            },
+            {
+              "name": "Wrong status",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/start",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "start"
+                  ]
+                },
+                "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only accepted rides can be started\"\n}"
+            },
+            {
+              "name": "Ride not found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/start",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "start"
+                  ]
+                },
+                "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ride not found\"\n}"
+            },
+            {
+              "name": "Missing or invalid token",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/start",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "start"
+                  ]
+                },
+                "description": "Start the ride: `accepted` → `started`.\n\n**Auth:** the assigned driver only.\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Complete Ride",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ride/{{rideId}}/complete",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ride",
+                "{{rideId}}",
+                "complete"
+              ]
+            },
+            "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{driverToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fare\": 85\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Completed",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/complete",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "complete"
+                  ]
+                },
+                "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fare\": 85\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"ride complete\",\n  \"updateRide\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4c001\",\n    \"passengerid\": {\n      \"_id\": \"665f1c2a9b1e8a0012a4b001\",\n      \"name\": \"Amr User\",\n      \"email\": \"user@example.com\"\n    },\n    \"passengername\": \"Amr User\",\n    \"driverid\": {\n      \"_id\": \"665f1c2a9b1e8a0012a4b002\",\n      \"name\": \"Ali Driver\",\n      \"email\": \"driver@example.com\"\n    },\n    \"pickuplocation\": \"Nasr City\",\n    \"dropofflocation\": \"Maadi\",\n    \"status\": \"completed\",\n    \"fare\": 85,\n    \"stratedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"completedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+            },
+            {
+              "name": "Invalid fare",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/complete",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "complete"
+                  ]
+                },
+                "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fare\": 85\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Fare must be a positive number\"\n}"
+            },
+            {
+              "name": "Not the assigned driver",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/complete",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "complete"
+                  ]
+                },
+                "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fare\": 85\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"You are not the assigned driver\"\n}"
+            },
+            {
+              "name": "Not started yet",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/complete",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "complete"
+                  ]
+                },
+                "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fare\": 85\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only started rides can be completed\"\n}"
+            },
+            {
+              "name": "Ride not found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/complete",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "complete"
+                  ]
+                },
+                "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fare\": 85\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ride not found\"\n}"
+            },
+            {
+              "name": "Missing or invalid token",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/complete",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "complete"
+                  ]
+                },
+                "description": "Finish the ride: `started` → `completed`. The driver becomes available again.\n\n**Auth:** the assigned driver only.\n\n**Body:** `fare` (number greater than 0, required).\n\n`{{rideId}}` is filled automatically by **Create Ride**.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fare\": 85\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel Ride",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ride/{{rideId}}/cancel",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ride",
+                "{{rideId}}",
+                "cancel"
+              ]
+            },
+            "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{passengerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Cancelled",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/cancel",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "cancel"
+                  ]
+                },
+                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"ride cancel\",\n  \"ride\": {\n    \"_id\": \"665f1c2a9b1e8a0012a4c001\",\n    \"passengerid\": {\n      \"_id\": \"665f1c2a9b1e8a0012a4b001\",\n      \"name\": \"Amr User\",\n      \"email\": \"user@example.com\"\n    },\n    \"passengername\": \"Amr User\",\n    \"driverid\": null,\n    \"pickuplocation\": \"Nasr City\",\n    \"dropofflocation\": \"Maadi\",\n    \"status\": \"cancelled\",\n    \"fare\": null,\n    \"stratedAt\": null,\n    \"completedAt\": null,\n    \"createdAt\": \"2026-12-12T15:00:00.000Z\",\n    \"updatedAt\": \"2026-12-12T15:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+            },
+            {
+              "name": "Cannot cancel",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/cancel",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "cancel"
+                  ]
+                },
+                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This ride can no longer be cancelled\"\n}"
+            },
+            {
+              "name": "Not your ride",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/cancel",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "cancel"
+                  ]
+                },
+                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"You are not allowed to cancel this ride\"\n}"
+            },
+            {
+              "name": "Not found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/cancel",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "cancel"
+                  ]
+                },
+                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ride not found\"\n}"
+            },
+            {
+              "name": "Missing or invalid token",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/api/ride/{{rideId}}/cancel",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ride",
+                    "{{rideId}}",
+                    "cancel"
+                  ]
+                },
+                "description": "Cancel a ride while it is `requested` or `accepted`. If a driver was assigned, they become available again.\n\n**Auth:** the ride's passenger or driver.\n\nTo test this, run **Create Ride** again first, since a completed ride cannot be cancelled.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
