@@ -6,7 +6,7 @@ const driverSchema = new mongoose.Schema({
         required: true,
         unique: true,
     },
-    catInfo: {
+    carInfo: {
         type: String,
         trim: true,
         default: ""
