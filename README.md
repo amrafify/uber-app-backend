@@ -47,6 +47,13 @@ node ./src/index.js
 
 The server runs on `http://localhost:3000`.
 
+## API Documentation
+
+Full documentation with request and response examples is published on Postman:
+
+**[View the API documentation](./Uber%20App%20API.postman_collection.json)**
+
+To try the requests in Postman, create an environment with a `url` variable set to the server address (without a trailing slash).
 ## API Endpoints
 
 ### Auth
