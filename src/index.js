@@ -20,7 +20,9 @@ app.use((err, req, res, next) => {
     const massage = "intarnal server error"
     res.status(status).json({ massage })
 })
-
+app.get("/", (req, res) => {
+    res.status(200).json({ message: "welcome to Uber app" })
+})
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 
